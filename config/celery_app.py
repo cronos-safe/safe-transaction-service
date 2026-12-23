@@ -1,7 +1,18 @@
 import os
+import re
 
 from celery import Celery
+from celery.app import utils as celery_utils
 from celery.signals import setup_logging
+
+# Celery masks config values (e.g. shown by Flower via the worker `conf` command)
+# only when the setting name matches HIDDEN_SETTINGS. Extend it so connection URLs
+# with embedded credentials (queue, Redis, nodes, cache LOCATION...) are masked too.
+# Only the displayed config is affected, not the values used by the app.
+celery_utils.HIDDEN_SETTINGS = re.compile(
+    celery_utils.HIDDEN_SETTINGS.pattern + r"|_URL|_URI|_DSN|LOCATION|GATEWAY",
+    flags=re.IGNORECASE,
+)
 
 
 @setup_logging.connect
